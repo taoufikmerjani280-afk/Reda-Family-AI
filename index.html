@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مساعد عائلة رضى الذكي</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 20px; 
+            margin: 0;
+        }
+        #chat-container { 
+            width: 100%; 
+            max-width: 450px; 
+            background: white; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+            padding: 20px; 
+            box-sizing: border-box;
+        }
+        #messages { 
+            height: 350px; 
+            overflow-y: auto; 
+            border-bottom: 2px solid #ececec; 
+            margin-bottom: 15px; 
+            padding-right: 10px; 
+        }
+        .message { margin-bottom: 15px; line-height: 1.5; }
+        .user-msg { color: #2c3e50; }
+        .ai-msg { color: #0056b3; background: #f0f8ff; padding: 10px; border-radius: 8px;}
+        .input-group { display: flex; gap: 10px; }
+        input { 
+            flex: 1; 
+            padding: 12px; 
+            border-radius: 8px; 
+            border: 1px solid #ccc; 
+            font-size: 16px;
+        }
+        button { 
+            padding: 12px 20px; 
+            background: #0084ff; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button:hover { background: #006bce; }
+    </style>
+</head>
+<body>
+    <h2 style="color: #333;">مساعد عائلة رضى 🤖</h2>
+    <div id="chat-container">
+        <div id="messages"></div>
+        <div class="input-group">
+            <input type="text" id="userInput" placeholder="اكتب سؤالك هنا..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">إرسال</button>
+        </div>
+    </div>
+
+    <script>
+        // الترحيب التلقائي عند فتح الصفحة
+        window.onload = function() {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML += `
+                <div class="message ai-msg">
+                    <b>المساعد الذكي:</b> مرحباً يا رضى! أنا النظام الذكي الخاص بعائلتك. النظام جاهز للعمل، كيف يمكنني مساعدتك اليوم؟
+                </div>`;
+        };
+
+        // إرسال الرسالة عند الضغط على Enter
+        function handleKeyPress(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const messagesDiv = document.getElementById('messages');
+            const text = input.value.trim();
+            
+            if(!text) return;
+
+            // عرض رسالة المستخدم
+            messagesDiv.innerHTML += `<div class="message user-msg"><b>أنت:</b> ${text}</div>`;
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            try {
+                // الاتصال بالخادم المحلي (Flask)
+                const response = await fetch('/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({message: text})
+                });
+                
+                const data = await response.json();
+                
+                // عرض رسالة الذكاء الاصطناعي
+                messagesDiv.innerHTML += `<div class="message ai-msg"><b>المساعد الذكي:</b> ${data.reply}</div>`;
+            } catch (error) {
+                messagesDiv.innerHTML += `<div class="message ai-msg" style="color: red;"><b>خطأ:</b> تعذر الاتصال بالخادم.</div>`;
+            }
+            
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+    </script>
+</body>
+</html>
